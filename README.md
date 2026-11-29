@@ -1,5 +1,7 @@
 # Niskala
 
+![Niskala landing page: "Stres nggak kelihatan. Bungkukmu kelihatan." beside the isometric room with Raka and Ayu](docs/screenshots/landing-hero.png)
+
 Techcomfest 2027, Sub-theme 3: Smart Lifestyle & Digital Wellbeing (SDG 3).
 
 Stress can't be seen; the body and work habits that carry it can. Niskala is a browser workspace (UI in Bahasa Indonesia) that keeps the unseen side of screen work, stress and mental strain, in view through what is visible: posture and blink rate read through the webcam entirely on-device, breaks taken or skipped, and minutes past bedtime. It answers with a soft edge glow instead of pop-ups, guides a one-minute breathing pause, 20-second eye breaks and a 60-second stretch, asks for a daily stress rating and a weekly WHO-5, and shows from your own data how stress compares on days with enough breaks.
@@ -17,6 +19,48 @@ An estimated 16% of working-age adults had a mental disorder in 2023, and depres
 - **No emotion guessing.** Niskala deliberately does not infer emotion or stress from the face. The camera reads angles and blinks; stress comes only from what you rate yourself.
 
 In Balinese thought *sekala* is the seen world and *niskala* the unseen. The logo is *kawung*, one of the oldest batik motifs: four petals that also read as eyes, one of them lit in kunyit, the thing Niskala makes visible. The palette follows batik dyes: lontar cream paper, soga brown line art, nila indigo for the brand and every primary action, and kunyit turmeric for strain. Three more dyes tell topics apart: daun leaf green for the eyes and for what went well, mengkudu morinda red for time away from the desk and for discomfort, and ungu eggplant for the evening and for the mind (stress, the breathing pause, the weekly check). A `.hue-*` class sets a card or section's dye. The dark theme is *malam*.
+
+## A look around
+
+### Landing page
+
+| Try it without a camera | The day, scene by scene |
+| --- | --- |
+| ![The live demo: sliders make Raka slouch, the back angle reads 14° and the screen edge glows](docs/screenshots/landing-demo.png) | ![The pinned room on the "Bungkuk ke depan" beat, playing as you scroll](docs/screenshots/landing-story.png) |
+| Drag *Bungkukin* or *Miringin* and the real edge glow answers. | Six signals acted out in one room, from morning to bedtime. |
+
+### Workspace
+
+| First-run setup | Leaning forward |
+| --- | --- |
+| ![Onboarding step one: choose camera, timer only, or demo, and pick a figure](docs/screenshots/onboarding.png) | ![The workspace in demo mode: Raka slouches, the badge reads "Bungkuk ke depan" and the screen edge glows turmeric](docs/screenshots/workspace-slouch.png) |
+| Camera, timer only, or demo; Raka or Ayu; bedtime and break schedule. | Side view, front view, daily missions, and the soft edge glow instead of a pop-up. |
+
+| Leaning sideways | Malam (dark theme) |
+| --- | --- |
+| ![The front view mirrors a sideways lean and head tilt, with the status explaining why the edge is lit](docs/screenshots/workspace-side-lean.png) | ![The workspace in the dark malam theme with the edge glow](docs/screenshots/workspace-dark.png) |
+| The front view, mirrored like a webcam, shows lean and head tilt. | Lontar, Malam, or follow the system. |
+
+### Breaks
+
+| 20-second eye break | 60-second stretch | One-minute breathing pause |
+| --- | --- | --- |
+| ![Eye break: "Lihat jauh" with a 17-second ring](docs/screenshots/eye-break.png) | ![Stretch routine on step one, chin tuck, with the exercise clip and step list](docs/screenshots/stretch.png) | ![Breathing pause: the kawung logo grows on each breath in](docs/screenshots/breathing.png) |
+
+### Check-ins
+
+| Daily check-in | Weekly WHO-5 |
+| --- | --- |
+| ![The daily check-in: neck and shoulders, back, eyes and stress, each from 0 to 10](docs/screenshots/checkin.png) | ![The WHO-5 card asking how often over the last two weeks](docs/screenshots/who5.png) |
+| Stress and soreness, rated by you, never read from your face. | Five questions, scored 0 to 100; under 50 it points to Healing119. |
+
+### Riwayat
+
+![Riwayat with sample data: score, screen time, breaks, late minutes and a stacked bar of upright and leaning time per day](docs/screenshots/riwayat.png)
+
+![Stress, focus blocks and soreness per day, with the days that took every break ringed](docs/screenshots/riwayat-stress.png)
+
+Your own numbers: stress on days that took every break against the rest, focus blocks to show breaks cost no work, and soreness against the posture score.
 
 ## Run
 
