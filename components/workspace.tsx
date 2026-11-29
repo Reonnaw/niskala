@@ -218,7 +218,15 @@ function Missions({ list, score, run, busy, onStart }: { list: Mission[]; score:
               </span>
               <span className="min-w-0 flex-1 text-sm font-medium">{m.label}</span>
               {m.done ? (
-                <span className="text-sm font-semibold text-hue-ink">Beres</span>
+                <>
+                  <span className="text-sm font-semibold text-hue-ink">Beres</span>
+                  {/* The missions are the one place to start a routine by hand, so a finished one can still run again. */}
+                  {m.id !== 'score' && (
+                    <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => onStart(m.id as Routine)} aria-label={`Ulang ${ROUTINES[m.id as Routine].short.toLowerCase()}`}>
+                      Lagi
+                    </button>
+                  )}
+                </>
               ) : m.id === 'score' ? (
                 <span className="text-sm text-muted tabular-nums">{score === null ? 'belum ada' : `sekarang ${score}`}</span>
               ) : (
@@ -329,7 +337,6 @@ function CheckinCard({ day, saved, evening }: { day: string; saved: Checkin | un
           onClick={() => {
             saveCheckin({ ...draft, day });
             setEditing(false);
-            toast('Kesimpan. Polanya kelihatan di Riwayat setelah beberapa hari.');
           }}
         >
           Simpan
@@ -391,6 +398,8 @@ function Who5Card({ today, list }: { today: string; list: Who5[] }) {
   const help = score !== null && score < WHO5_LOW && <Healing119 />;
 
   if (!open) {
+    // Between weeks the card only stays for the Healing119 note.
+    if (dueOn > today && !help) return null;
     return (
       <section aria-labelledby="who5-title" className="card px-4 py-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -445,7 +454,6 @@ function Who5Card({ today, list }: { today: string; list: Who5[] }) {
           onClick={() => {
             saveWho5({ day: today, items });
             setOpen(false);
-            toast('Kesimpan. Cuma ada di browser ini.');
           }}
         >
           Simpan
@@ -534,7 +542,6 @@ export default function Workspace() {
     if (await allowNotifications()) {
       // Read fresh prefs: the permission prompt may have taken a while.
       prefsStore.set({ ...prefsStore.get(), notify: true });
-      toast('Notifikasi desktop nyala.');
     } else {
       toast('Izin notifikasi ditolak. Nyalain dari pengaturan situs di browser.', 'info');
     }
@@ -597,10 +604,6 @@ export default function Workspace() {
     if (t === null || t < 120) return;
     toast(`Selamat datang lagi. ${minutes(t)} tadi dihitung ${t >= 300 ? 'stretching' : 'istirahat mata'}.`);
   }, [snap.returnedAfter]);
-
-  useEffect(() => {
-    if (snap.focusDone) toast('Blok fokus selesai. Stretching 60 detik dulu, terus lanjut.');
-  }, [snap.focusDone]);
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     const typing = e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable="true"]');
@@ -738,16 +741,6 @@ export default function Workspace() {
               {focusLeft ? <IconStop className="size-4 max-sm:hidden" /> : <IconPlay className="size-4 max-sm:hidden" />}
               {focusLeft ? 'Stop fokus' : 'Fokus'}
             </button>
-            <button type="button" className="btn btn-sm px-2 sm:px-3" disabled={routine !== null} onClick={() => setRoutine('reset')}>
-              <IconStretch className="size-4 max-sm:hidden" />
-              Stretching
-            </button>
-            <button type="button" className="btn btn-sm px-2 sm:px-3" disabled={routine !== null} onClick={() => setRoutine('train')}>
-              <IconPosture className="size-4 max-sm:hidden" />
-              <span>
-                Latihan<span className="max-sm:hidden"> postur</span>
-              </span>
-            </button>
             <button type="button" className="btn btn-sm px-2 sm:px-3" onClick={toggleMini} aria-pressed={pip !== null}>
               <IconPip className="size-4 max-sm:hidden" />
               {pip ? 'Tutup jendela' : 'Jendela kecil'}
@@ -775,21 +768,7 @@ export default function Workspace() {
                     </p>
                   )}
                 </div>
-                {/* Its own radio name: the Setelan tab can show a second picker at the same time. */}
-                <div className="mt-1.5 flex justify-center">
-                  <CastPicker value={prefs.figure} onChange={(figure) => update({ figure })} size="size-8" label="Ganti figur" />
-                </div>
               </figure>
-              {deg && (
-                <div className="absolute bottom-3 left-3 flex flex-wrap gap-1.5" aria-label="Sudut saat ini">
-                  <span className="chip">Punggung {deg.torso}°</span>
-                  <span className="chip">Kepala {deg.head}°</span>
-                  <span className="chip">
-                    Miring {Math.abs(deg.side)}°{deg.side !== 0 && ` ${sideWord(deg.side)}`}
-                  </span>
-                  {snap.distanceCm !== null && <span className={`chip ${snap.tooClose ? 'text-alert-ink' : ''}`}>Jarak ±{snap.distanceCm} cm</span>}
-                </div>
-              )}
             </div>
 
             {routine ? (
@@ -808,8 +787,8 @@ export default function Workspace() {
                   <IconInfo className={`mt-0.5 size-4 shrink-0 ${snap.glow > 0 ? '' : 'text-muted'}`} />
                   {status}
                 </p>
-                <div className="card px-4">
-                  {tracked && (
+                {tracked && (
+                  <div className="card px-4">
                     <div className="grid gap-5 border-b border-rule py-4 sm:grid-cols-2">
                       <Meter
                         label="Tegang di postur"
@@ -824,33 +803,50 @@ export default function Workspace() {
                         hint={sideOnly ? 'nggak kebaca dari samping' : snap.blinkRate === null ? 'ngukur…' : `${Math.round(snap.blinkRate)} kedip/mnt`}
                       />
                     </div>
-                  )}
-                  <div className="grid gap-x-8 py-1 sm:grid-cols-2 max-sm:[&>*:first-child]:border-b max-sm:[&>*:first-child]:border-rule">
-                    <Stat
-                      icon={IconLean}
-                      label="Miring"
-                      value={
-                        sideOnly && cameraOn
-                          ? 'Nggak kebaca'
-                          : !deg
-                            ? 'Nggak dicek'
-                            : Math.abs(deg.side) < 2 && Math.abs(deg.tilt) < 3
-                              ? 'Lurus'
-                              : Math.abs(deg.side) * (TILT_MAX_DEG / SIDE_MAX_DEG) >= Math.abs(deg.tilt)
-                                ? `Badan ${Math.abs(deg.side)}° ${sideWord(deg.side)}`
-                                : `Kepala ${Math.abs(deg.tilt)}° ${sideWord(deg.tilt)}`
-                      }
-                    />
-                    <Stat icon={IconTimer} hue="hue-kunyit" label="Bungkuk sesi ini" value={minutes(session?.slouch_s ?? 0)} />
+                    {/* Raw angles help with checking the camera, not with sitting better, so they wait behind a click. */}
+                    <details>
+                      <summary className="cursor-pointer py-3 text-sm font-medium text-muted hover:text-ink">Lihat angka</summary>
+                      {deg && (
+                        <div className="flex flex-wrap gap-1.5 pb-2" aria-label="Sudut saat ini">
+                          <span className="chip">Punggung {deg.torso}°</span>
+                          <span className="chip">Kepala {deg.head}°</span>
+                          <span className="chip">
+                            Miring {Math.abs(deg.side)}°{deg.side !== 0 && ` ${sideWord(deg.side)}`}
+                          </span>
+                          {snap.distanceCm !== null && <span className={`chip ${snap.tooClose ? 'text-alert-ink' : ''}`}>Jarak ±{snap.distanceCm} cm</span>}
+                        </div>
+                      )}
+                      <div className="grid gap-x-8 py-1 sm:grid-cols-2 max-sm:[&>*:first-child]:border-b max-sm:[&>*:first-child]:border-rule">
+                        <Stat
+                          icon={IconLean}
+                          label="Miring"
+                          value={
+                            sideOnly && cameraOn
+                              ? 'Nggak kebaca'
+                              : !deg
+                                ? 'Nggak dicek'
+                                : Math.abs(deg.side) < 2 && Math.abs(deg.tilt) < 3
+                                  ? 'Lurus'
+                                  : Math.abs(deg.side) * (TILT_MAX_DEG / SIDE_MAX_DEG) >= Math.abs(deg.tilt)
+                                    ? `Badan ${Math.abs(deg.side)}° ${sideWord(deg.side)}`
+                                    : `Kepala ${Math.abs(deg.tilt)}° ${sideWord(deg.tilt)}`
+                          }
+                        />
+                        <Stat icon={IconTimer} hue="hue-kunyit" label="Bungkuk sesi ini" value={minutes(session?.slouch_s ?? 0)} />
+                      </div>
+                    </details>
                   </div>
-                </div>
+                )}
               </>
             )}
           </section>
 
           <section aria-label="Hari ini" className="min-w-0 space-y-4 lg:[grid-area:day] desk:overflow-y-auto">
             {today && <Missions list={todayMissions} score={dayScore(today)} run={run} busy={routine !== null} onStart={setRoutine} />}
-            {today && <CheckinCard key={`checkin-${today.key}`} day={today.key} saved={checkedIn} evening={snap.night.stage !== 'day'} />}
+            {/* Stress is rated at the end of the day, so the card waits for the afternoon unless it is already filled in. */}
+            {today && (checkedIn || snap.night.stage !== 'day' || new Date().getHours() >= 15) && (
+              <CheckinCard key={`checkin-${today.key}`} day={today.key} saved={checkedIn} evening={snap.night.stage !== 'day'} />
+            )}
             {today && <Who5Card key={`who5-${today.key}`} today={today.key} list={who5} />}
           </section>
 
@@ -876,9 +872,14 @@ export default function Workspace() {
                     options={[
                       { value: 'camera', label: 'Kamera', icon: IconCamera },
                       { value: 'timer', label: 'Timer', icon: IconTimer },
-                      { value: 'demo', label: 'Demo', icon: IconSliders },
                     ]}
                   />
+                  {/* Demo is for trying it out or presenting, not daily use: a link, and picking Kamera or Timer above leaves it. */}
+                  {mode !== 'demo' && (
+                    <button type="button" className="link text-sm" onClick={() => setMode('demo')}>
+                      Coba mode demo pakai slider
+                    </button>
+                  )}
                   {mode === 'camera' && (
                     <CameraPanel
                       camera={camera}
@@ -996,24 +997,6 @@ export default function Workspace() {
                       Coba dengar
                     </button>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 border-t border-rule pt-5">
-                    <button type="button" className="btn btn-sm" disabled={routine !== null} onClick={() => setRoutine('eye')}>
-                      <IconEye className="size-4" />
-                      Istirahat mata
-                    </button>
-                    <button type="button" className="btn btn-sm" disabled={routine !== null} onClick={() => setRoutine('reset')}>
-                      <IconStretch className="size-4" />
-                      Stretching
-                    </button>
-                    <button type="button" className="btn btn-sm" disabled={routine !== null} onClick={() => setRoutine('breath')}>
-                      <IconBreath className="size-4" />
-                      Jeda napas
-                    </button>
-                    <button type="button" className="btn btn-sm" disabled={routine !== null} onClick={() => setRoutine('train')}>
-                      <IconPosture className="size-4" />
-                      Latihan postur
-                    </button>
-                  </div>
                   <div className="rounded-xl bg-surface p-4 text-[13px] text-muted">
                     <p className="mb-2 font-semibold text-ink">Tombol pintas</p>
                     <ul className="grid grid-cols-2 gap-x-3 gap-y-2">
@@ -1096,14 +1079,10 @@ export default function Workspace() {
                       <span className="font-semibold">Dua monitor? </span>
                       <span className="text-muted">
                         {pipSupported
-                          ? 'Jendela kecil selalu di atas aplikasi lain. Seret aja ke monitor tempat kamu kerja.'
-                          : 'Jendela kecil kebuka terpisah. Seret aja ke monitor tempat kamu kerja.'}
+                          ? 'Buka Jendela kecil dari bar atas. Dia selalu di atas aplikasi lain, seret aja ke monitor tempat kamu kerja.'
+                          : 'Buka Jendela kecil dari bar atas. Dia kebuka terpisah, seret aja ke monitor tempat kamu kerja.'}
                       </span>
                     </p>
-                    <button type="button" className="btn btn-sm" onClick={toggleMini}>
-                      <IconPip className="size-4" />
-                      {pip ? 'Tutup jendela kecil' : 'Buka jendela kecil'}
-                    </button>
                     {notifySupported && (
                       <Switch
                         checked={prefs.notify}
@@ -1156,7 +1135,6 @@ export default function Workspace() {
                           a.download = 'niskala-data.json';
                           a.click();
                           URL.revokeObjectURL(a.href);
-                          toast('Data kesimpan sebagai niskala-data.json.');
                         }}
                       >
                         <IconDownload className="size-4" />
