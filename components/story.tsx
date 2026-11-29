@@ -105,8 +105,6 @@ export default function Story() {
       const night = clamp((f - story.night[0]) / (story.night[1] - story.night[0]));
       nightLayer.style.opacity = String(night);
       sky.style.setProperty('--night', String(night));
-      // Light text only once the sky is past dusk; the rose half of the sunset still carries dark text.
-      sky.toggleAttribute('data-night', night >= 0.6);
       glow.style.opacity = onScreen && within(f, story.glow) ? '0.8' : '0';
       cue.style.opacity = onScreen && within(f, story.cue) ? '0.8' : '0';
       paint();

@@ -297,7 +297,13 @@
 }
 
 /* The story's sky. The story sets --night (0 to 1) from the frames it shows, so the section goes from lontar through
-   dusk to nila together with the room, and its last beat runs straight into the nila band below. Text flips with data-night. */
+   dusk to nila together with the room, and its last beat runs straight into the nila band below. --night itself eases,
+   so the sky and its text always follow the same moment of the evening. */
+@property --night {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
 .sky,
 .sky-fill {
   background-color: color-mix(
@@ -305,21 +311,15 @@
     color-mix(in oklab, var(--paper), var(--dusk) calc(clamp(0, var(--night, 0) * 2, 1) * 100%)),
     var(--band) calc(clamp(0, var(--night, 0) * 2 - 1, 1) * 100%)
   );
-  transition: background-color 1.2s ease;
 }
 .sky {
-  --sky-ink: var(--ink);
-  --sky-muted: var(--muted);
-  --sky-mark: var(--alert-ink);
+  /* Text turns light at the point of the dusk where dark and light ink read equally well, about 3.6:1 each. */
+  --sky-lit: clamp(0, (var(--night) - 0.67) * 1000, 1);
+  --sky-ink: color-mix(in oklab, var(--ink), var(--on-band) calc(var(--sky-lit) * 100%));
+  --sky-muted: color-mix(in oklab, var(--muted), var(--on-band-muted) calc(var(--sky-lit) * 100%));
+  --sky-mark: color-mix(in oklab, var(--alert-ink), var(--band-accent) calc(var(--sky-lit) * 100%));
   color: var(--sky-ink);
-  transition:
-    background-color 1.2s ease,
-    color 0.4s ease;
-}
-.sky[data-night] {
-  --sky-ink: var(--on-band);
-  --sky-muted: var(--on-band-muted);
-  --sky-mark: var(--band-accent);
+  transition: --night 1.2s ease;
 }
 /* The room's backdrop: a shade deeper than the sky, so the cutaway walls never melt into the page. */
 /* Background motion, kept quiet: one turn takes minutes and the float is a few pixels, so it reads as a cloth
