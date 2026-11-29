@@ -216,7 +216,8 @@ export default function Story() {
             {BEATS.map((b, i) => (
               <article
                 key={b.title}
-                className={`${b.hue} flex min-h-[75svh] flex-col justify-center py-10 transition-opacity duration-500 lg:min-h-[80svh] ${i === beat ? '' : 'opacity-35'}`}
+                // Beats not being read step back to the muted ink rather than fading, so they stay readable.
+                className={`${b.hue} flex min-h-[75svh] flex-col justify-center py-10 lg:min-h-[80svh] ${i === beat ? '' : '*:text-sky-muted [&_svg]:opacity-40 [&_h3>span]:opacity-40'}`}
               >
                 <h3 className="flex items-center gap-3 text-2xl sm:text-3xl">
                   <span className="size-3 shrink-0 rounded-full bg-hue" aria-hidden />
