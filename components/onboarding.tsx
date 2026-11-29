@@ -50,7 +50,7 @@ export default function Onboarding({ prefs }: { prefs: Prefs }) {
       <div className="card p-6 sm:p-8">
         <ol className="flex items-center gap-2" aria-label="Langkah pengaturan">
           {STEPS.map((s, i) => (
-            <li key={s} className="flex flex-1 items-center gap-2" aria-current={i === step ? 'step' : undefined}>
+            <li key={s} className={`flex items-center gap-2 ${i < STEPS.length - 1 ? 'flex-auto' : ''}`} aria-current={i === step ? 'step' : undefined}>
               <span
                 className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold ${
                   i < step ? 'bg-accent text-on-accent' : i === step ? 'bg-accent-soft text-accent ring-2 ring-accent' : 'bg-surface text-muted'
@@ -58,7 +58,7 @@ export default function Onboarding({ prefs }: { prefs: Prefs }) {
               >
                 {i < step ? <IconCheck className="size-3.5" /> : i + 1}
               </span>
-              <span className={`hidden text-[13px] sm:inline ${i === step ? 'font-semibold' : 'text-muted'}`}>{s}</span>
+              <span className={`hidden text-[13px] whitespace-nowrap sm:inline ${i === step ? 'font-semibold' : 'text-muted'}`}>{s}</span>
               {i < STEPS.length - 1 && <span className="h-px flex-1 bg-rule" aria-hidden />}
             </li>
           ))}
