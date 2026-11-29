@@ -10,7 +10,8 @@ export const metadata: Metadata = {
 export default function HistoryPage() {
   return (
     <>
-      <main className="mx-auto max-w-6xl px-4 pt-8 pb-20 sm:px-8">
+      {/* At least a screen tall, so the footer starts below the fold and doesn't jump when the history loads in. */}
+      <main className="mx-auto min-h-[calc(100svh-4rem)] max-w-6xl px-4 pt-8 pb-20 sm:px-8">
         <HistoryView />
       </main>
       <SiteFooter />
