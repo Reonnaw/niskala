@@ -29,14 +29,25 @@ test('upright pose reads as zero drift', () => {
 });
 
 test('small head wobble stays inside the dead zone', () => {
+  // 5 degrees of nod around the 2 degree baseline is within normal wobble.
   const p = postureFrom(face({ pitch: 5, roll: 2, cx: 330 }), base);
   assert.equal(p.head + Math.abs(p.side) + Math.abs(p.tilt), 0);
 });
 
-test('looking up is not a slouch, nodding down is', () => {
-  // Looking up raises the nose in the frame along with the negative pitch.
-  assert.equal(driftOf(postureFrom(face({ pitch: -28, noseY: 270 }), base)), 0);
+test('nodding down is a slouch, nodding back up reads as a negative, not clamped to zero', () => {
+  // A 20 degree nod down from the 2 degree baseline is a clear forward lean.
   assert.ok(postureFrom(face({ pitch: 22 }), base).head > 0.5);
+  // The same amount the other way (leaning back) is a negative, so it can cancel a forward reading.
+  assert.ok(postureFrom(face({ pitch: -18 }), base).head < -0.5);
+  // A small backward nod (within a few degrees of baseline) sits in the dead zone and reads as zero.
+  assert.equal(postureFrom(face({ pitch: 0 }), base).head, 0);
+});
+
+test('leaning toward the screen is a slouch, leaning back reads as a negative', () => {
+  // Closer to the camera: the face is 20% larger in frame.
+  assert.ok(postureFrom(face({ iod: 120 }), base).head > 0.5);
+  // Farther away: the face shrinks, so the reading goes negative.
+  assert.ok(postureFrom(face({ iod: 80 }), base).head < -0.5);
 });
 
 test('slouch and lean-in map to bounded drift', () => {

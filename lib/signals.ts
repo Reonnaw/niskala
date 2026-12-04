@@ -163,18 +163,20 @@ export function dominant(p: Posture) {
 export const driftOf = (p: Posture) => Math.max(p.head, p.torso, Math.abs(p.side), Math.abs(p.tilt));
 
 export function postureFrom(s: FaceSample, b: Baseline): Posture {
-  // The face model's pitch grows as the head nods down, wherever the camera sits, so looking up never counts.
-  const pitch = Math.max(0, s.pitch - b.pitch - 4) / 18;
-  // Leaning toward the screen makes the face larger in frame.
+  // The face model's pitch grows as the head nods down; signed, so nodding back up reads as a negative.
+  const pitch = (s.pitch - b.pitch) / 18;
+  // Leaning toward the screen makes the face larger in frame; signed, so leaning back shrinks it.
   const lean = (s.iod / b.iod - 1) / 0.25;
-  // Slouching lowers the face; measured in eye-widths so it is distance independent.
+  // Slouching lowers the face; signed, so leaning back raises it. Eye-widths keep it distance independent.
   const drop = (s.noseY - b.noseY) / b.iod;
   // The camera sees the user un-mirrored: leaning to their right moves the face left in the frame,
   // and tipping the head toward the right shoulder turns the eye line anticlockwise (negative).
   const shift = (s.cx - b.cx) / b.iod;
   return {
-    head: clamp01(pitch + Math.max(0, lean)),
-    torso: clamp01(drop),
+    // A 4 degree nod is wobble; beyond that it is a lean. Lean-in is added signed, so a backward lean
+    // reads as a negative and can cancel a forward reading instead of being clamped to zero.
+    head: clamp1(deadZone(pitch, 4 / 18) + lean),
+    torso: clamp1(drop),
     side: clamp1(-deadZone(shift, 0.12) / 0.8),
     tilt: clamp1(-deadZone(s.roll - b.roll, 3) / 20),
   };
