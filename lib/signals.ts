@@ -8,9 +8,13 @@ export type FaceSample = {
   cx: number; // midpoint between the eyes, px from the left of the raw frame
   noseY: number; // nose tip, px from top of frame
   blink: number; // 0..1, mean of both eyeBlink blendshapes
+  shoulders: Shoulders | null; // null when the pose model cannot see both shoulders
 };
 
-export type Baseline = { pitch: number; roll: number; iod: number; cx: number; noseY: number };
+/** Midpoint height and width of the shoulder line, px. */
+export type Shoulders = { y: number; w: number };
+
+export type Baseline = { pitch: number; roll: number; iod: number; cx: number; noseY: number; shoulders: Shoulders | null };
 
 /** What the front camera can tell about the desk: frame size, iris width and eye height in px, brightness of the face and of the rest, 0..1. */
 export type SetupSample = { w: number; h: number; iris: number; eyeY: number; face: number; room: number };
@@ -112,13 +116,24 @@ export function median(xs: number[]): number {
 
 export function makeBaseline(samples: FaceSample[]): Baseline {
   const m = (f: (s: FaceSample) => number) => median(samples.map(f));
-  return { pitch: m((s) => s.pitch), roll: m((s) => s.roll), iod: m((s) => s.iod), cx: m((s) => s.cx), noseY: m((s) => s.noseY) };
+  const seen = samples.flatMap((s) => (s.shoulders ? [s.shoulders] : []));
+  return {
+    pitch: m((s) => s.pitch),
+    roll: m((s) => s.roll),
+    iod: m((s) => s.iod),
+    cx: m((s) => s.cx),
+    noseY: m((s) => s.noseY),
+    // Like the side camera's hip: the shoulders only get a baseline if they were in view for most of the calibration.
+    shoulders: seen.length * 2 >= samples.length ? { y: median(seen.map((s) => s.y)), w: median(seen.map((s) => s.w)) } : null,
+  };
 }
 
 /** Side-camera sample, in degrees: 0 = vertical, positive = toward the screen the user faces. */
 export type ProfileSample = {
   neck: number; // shoulder-to-ear line against vertical (forward head posture)
   trunk: number | null; // hip-to-shoulder line against vertical (slouch or lean); null when a desk hides the hip
+  shoulderY: number; // px from the top of the frame
+  neckLen: number; // ear to shoulder, px; the ruler for how far the shoulder drops
 };
 export type ProfileBaseline = ProfileSample;
 type Point = { x: number; y: number };
@@ -131,23 +146,31 @@ export function profileAngles(ear: Point, shoulder: Point, hip: Point | null, no
   return {
     neck: deg(facing * (ear.x - shoulder.x), shoulder.y - ear.y),
     trunk: hip && deg(facing * (shoulder.x - hip.x), hip.y - shoulder.y),
+    shoulderY: shoulder.y,
+    neckLen: Math.hypot(ear.x - shoulder.x, ear.y - shoulder.y),
   };
 }
 
 export function makeProfileBaseline(samples: ProfileSample[]): ProfileBaseline {
   const trunks = samples.map((s) => s.trunk).filter((t) => t !== null);
   // The back only gets a baseline if the hip was in view for most of the calibration.
-  return { neck: median(samples.map((s) => s.neck)), trunk: trunks.length * 2 >= samples.length ? median(trunks) : null };
+  return {
+    neck: median(samples.map((s) => s.neck)),
+    trunk: trunks.length * 2 >= samples.length ? median(trunks) : null,
+    shoulderY: median(samples.map((s) => s.shoulderY)),
+    neckLen: median(samples.map((s) => s.neckLen)),
+  };
 }
 
-/** Side view sees forward lean directly but not sideways lean, so side and tilt stay 0. A hidden hip leaves the back unread (0). */
+/**
+ * Side view sees forward lean directly but not sideways lean, so side and tilt stay 0. The back is the trunk angle
+ * when the hip is in view, and in any case how far the shoulder sank: a back that rounds under a level head shortens
+ * the trunk, which the neck angle never shows.
+ */
 export function postureFromProfile(s: ProfileSample, b: ProfileBaseline): Posture {
-  return {
-    head: clamp01((s.neck - b.neck - 3) / 21),
-    torso: s.trunk === null || b.trunk === null ? 0 : clamp01((s.trunk - b.trunk - 2) / 18),
-    side: 0,
-    tilt: 0,
-  };
+  const angle = s.trunk === null || b.trunk === null ? 0 : (s.trunk - b.trunk - 2) / 18;
+  const sink = ((s.shoulderY - b.shoulderY) / b.neckLen - 0.1) / 0.4;
+  return { head: clamp01((s.neck - b.neck - 3) / 21), torso: clamp01(Math.max(angle, sink)), side: 0, tilt: 0 };
 }
 
 /** Which way the posture has moved most: forward, sideways, or a head tilt. */
@@ -167,14 +190,16 @@ export function postureFrom(s: FaceSample, b: Baseline): Posture {
   const pitch = Math.max(0, s.pitch - b.pitch - 4) / 18;
   // Leaning toward the screen makes the face larger in frame.
   const lean = (s.iod / b.iod - 1) / 0.25;
-  // Slouching lowers the face; measured in eye-widths so it is distance independent.
-  const drop = (s.noseY - b.noseY) / b.iod;
+  // The back is read from the shoulders, which sink as it rounds even when the head stays level. Without them the
+  // face's drop stands in, in eye-widths so it is distance independent.
+  const torso =
+    s.shoulders && b.shoulders ? ((s.shoulders.y - b.shoulders.y) / b.shoulders.w - 0.02) / 0.2 : (s.noseY - b.noseY) / b.iod;
   // The camera sees the user un-mirrored: leaning to their right moves the face left in the frame,
   // and tipping the head toward the right shoulder turns the eye line anticlockwise (negative).
   const shift = (s.cx - b.cx) / b.iod;
   return {
     head: clamp01(pitch + Math.max(0, lean)),
-    torso: clamp01(drop),
+    torso: clamp01(torso),
     side: clamp1(-deadZone(shift, 0.12) / 0.8),
     tilt: clamp1(-deadZone(s.roll - b.roll, 3) / 20),
   };

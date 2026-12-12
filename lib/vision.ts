@@ -1,5 +1,5 @@
 import type { DrawingUtils, FaceLandmarker, FaceLandmarkerResult, LandmarkData, NormalizedLandmark, PoseLandmarker, PoseLandmarkerResult } from '@mediapipe/tasks-vision';
-import { profileAngles, type FaceSample, type ProfileSample, type SetupSample } from './signals';
+import { profileAngles, type FaceSample, type ProfileSample, type SetupSample, type Shoulders } from './signals';
 import type { CameraView } from './store';
 
 // Everything is served from this origin (see the postinstall script), so no frame,
@@ -66,7 +66,15 @@ const IRIS_EDGES = [
   [474, 476],
 ] as const;
 
-function faceSample(r: FaceLandmarkerResult, w: number, h: number, light: { face: number; room: number }): Sample | null {
+/** Both shoulders from the front, or null when either is out of view. */
+function frontShoulders(p: NormalizedLandmark[] | undefined, w: number, h: number): Shoulders | null {
+  if (!p) return null;
+  const [l, r] = POSE.shoulder.map((i) => p[i]);
+  if (Math.min(l.visibility, r.visibility) < MIN_VISIBILITY) return null;
+  return { y: ((l.y + r.y) / 2) * h, w: Math.hypot((l.x - r.x) * w, (l.y - r.y) * h) };
+}
+
+function faceSample(r: FaceLandmarkerResult, w: number, h: number, light: { face: number; room: number }, shoulders: Shoulders | null): Sample | null {
   const p = r.faceLandmarks[0];
   const m = r.facialTransformationMatrixes[0]?.data;
   const shapes = r.faceBlendshapes[0]?.categories;
@@ -86,6 +94,7 @@ function faceSample(r: FaceLandmarkerResult, w: number, h: number, light: { face
     cx: ((l.x + rt.x) / 2) * w,
     noseY: p[NOSE_TIP].y * h,
     blink: (score('eyeBlinkLeft') + score('eyeBlinkRight')) / 2,
+    shoulders,
   };
 }
 
@@ -130,11 +139,17 @@ function brightness(ctx: CanvasRenderingContext2D, video: HTMLVideoElement, p: N
 
 const seen = (d: LandmarkData) => ((d.to ?? d.from)?.visibility ?? 1) >= MIN_VISIBILITY;
 
-/** Face outline and features, with the eye line and nose tip that the front-camera angles come from. */
-function drawFace(draw: DrawingUtils, p: NormalizedLandmark[], contours: { start: number; end: number }[]) {
+const shade = (d: LandmarkData) => (seen(d) ? MEASURED : HIDDEN);
+
+/** Face outline and features, with the eye line and nose tip that the front-camera angles come from, and the shoulder line the back is read from. */
+function drawFace(draw: DrawingUtils, p: NormalizedLandmark[], contours: { start: number; end: number }[], body: NormalizedLandmark[] | undefined) {
   draw.drawConnectors(p, contours, { color: TRACE, lineWidth: 3 });
   draw.drawConnectors(p, [{ start: LEFT_EYE_OUTER, end: RIGHT_EYE_OUTER }], { color: MEASURED, lineWidth: 5 });
   draw.drawLandmarks([p[LEFT_EYE_OUTER], p[RIGHT_EYE_OUTER], p[NOSE_TIP]], { color: MEASURED, fillColor: MEASURED, radius: 6 });
+  if (!body) return;
+  const [l, r] = POSE.shoulder;
+  draw.drawConnectors(body, [{ start: l, end: r }], { color: shade, lineWidth: 7 });
+  draw.drawLandmarks([body[l], body[r]], { color: shade, fillColor: shade, radius: 9 });
 }
 
 /** Upper-body skeleton, with the ear, shoulder and hip that the side-camera angles come from. */
@@ -142,9 +157,8 @@ function drawPose(draw: DrawingUtils, p: NormalizedLandmark[], connections: { st
   draw.drawConnectors(p, connections.filter((c) => c.start <= POSE.hip[1] && c.end <= POSE.hip[1]), { color: TRACE, lineWidth: 4 });
   const i = nearSide(p);
   const [ear, shoulder, hip] = [POSE.ear[i], POSE.shoulder[i], POSE.hip[i]];
-  const color = (d: LandmarkData) => (seen(d) ? MEASURED : HIDDEN);
-  draw.drawConnectors(p, [{ start: ear, end: shoulder }, { start: shoulder, end: hip }], { color, lineWidth: 7 });
-  draw.drawLandmarks([p[ear], p[shoulder], p[hip]], { color, fillColor: color, radius: 9 });
+  draw.drawConnectors(p, [{ start: ear, end: shoulder }, { start: shoulder, end: hip }], { color: shade, lineWidth: 7 });
+  draw.drawLandmarks([p[ear], p[shoulder], p[hip]], { color: shade, fillColor: shade, radius: 9 });
 }
 
 export function describeCameraError(e: unknown) {
@@ -208,22 +222,29 @@ export async function startVision(
       canvas.height = video.videoHeight;
     };
     if (view === 'front') {
-      const face = await createFace();
+      const [face, pose] = await Promise.all([createFace(), createPose()]);
       const probe = Object.assign(document.createElement('canvas'), { width: 32, height: 24 }).getContext('2d', { willReadFrequently: true })!;
       let light = { face: 0, room: 0 };
+      let body: NormalizedLandmark[] | undefined;
       let frames = 0;
       detect = (t) => {
         const r = face.detectForVideo(video, t);
+        // Shoulders move slowly next to blinks; every third frame keeps the second model cheap.
+        if (frames % 3 === 0) body = pose.detectForVideo(video, t).landmarks[0];
         fit();
         const p = r.faceLandmarks[0];
         if (p) {
-          drawFace(draw, p, mp.FaceLandmarker.FACE_LANDMARKS_CONTOURS);
+          drawFace(draw, p, mp.FaceLandmarker.FACE_LANDMARKS_CONTOURS, body);
           // Lighting changes slowly; twice a second is plenty.
-          if (frames++ % 15 === 0) light = brightness(probe, video, p);
+          if (frames % 15 === 0) light = brightness(probe, video, p);
         }
-        return faceSample(r, canvas.width, canvas.height, light);
+        frames++;
+        return faceSample(r, canvas.width, canvas.height, light, frontShoulders(body, canvas.width, canvas.height));
       };
-      close = () => face.close();
+      close = () => {
+        face.close();
+        pose.close();
+      };
     } else {
       const pose = await createPose();
       detect = (t) => {

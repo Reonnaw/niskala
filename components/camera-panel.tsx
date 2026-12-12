@@ -19,12 +19,12 @@ const SETUP_MS = 3000;
 const PLACEMENT: Record<CameraView, { title: string; body: string; reads: string; misses?: string }> = {
   front: {
     title: 'Kamera di atas layar',
-    body: 'Sejajar mata, kayak webcam laptop biasa.',
+    body: 'Sejajar mata, kayak webcam laptop biasa, sampai kedua bahu kelihatan.',
     reads: 'Bungkuk ke depan, miring ke samping, kepala miring, dan kedipan.',
   },
   side: {
     title: 'Kamera di samping',
-    body: 'Di kiri atau kanan, setinggi bahu, 1 sampai 2 meter dari kursi, sampai telinga, bahu, dan pinggul kelihatan. Kalau pinggul ketutup meja, leher tetap dicek.',
+    body: 'Di kiri atau kanan, setinggi bahu, 1 sampai 2 meter dari kursi, sampai telinga, bahu, dan pinggul kelihatan. Kalau pinggul ketutup meja, punggung dibaca dari turunnya bahu.',
     reads: 'Sudut leher dan punggung langsung, lebih akurat buat bungkuk ke depan.',
     misses: 'Miring ke samping dan kedipan nggak kebaca dari posisi ini.',
   },
@@ -158,13 +158,13 @@ export default function CameraPanel({ camera, onStart, onStop, calibrated, calib
           {camera.state === 'on' && !previewElsewhere && (
             <p className="text-sm text-muted text-pretty">
               {view === 'front'
-                ? 'Garis kuning: garis mata dan ujung hidung. Dari situ miring, maju, dan bungkuknya dihitung.'
+                ? 'Garis kuning: garis mata, ujung hidung, dan bahu. Bungkuk dibaca dari bahu, miring dan maju dari wajah. Titik merah artinya nggak kelihatan.'
                 : 'Garis kuning: telinga, bahu, dan pinggul yang dipakai ngukur. Titik merah artinya nggak kelihatan.'}
             </p>
           )}
           <div className="space-y-2 text-sm">
             {camera.state === 'starting' ? (
-              <p className="text-muted">Ngambil model {view === 'front' ? 'wajah (4 MB)' : 'badan (6 MB)'}, cuma sekali di awal.</p>
+              <p className="text-muted">Ngambil model {view === 'front' ? 'wajah dan badan (10 MB)' : 'badan (6 MB)'}, cuma sekali di awal.</p>
             ) : calibrated ? (
               <>
                 <Badge tone="accent" icon={IconCheck}>

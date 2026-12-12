@@ -133,9 +133,9 @@ function stored<T>(key: string, fallback: T, parse: (v: T | null) => T = (v) => 
 
 // Sekar and Bima left with the 2D figures; anyone who picked them gets Raka.
 export const prefsStore = stored<Prefs>(KEY.prefs, DEFAULT_PREFS, (v) => ({ ...DEFAULT_PREFS, ...v, figure: v?.figure === 'ayu' ? 'ayu' : 'raka' }));
-// Baselines saved before sideways tracking lack roll and cx; asking for a fresh calibration is safer than guessing.
-export const baselineStore = stored<Baseline | null>(KEY.baseline, null, (v) => (v && 'roll' in v && 'cx' in v ? v : null));
-export const profileBaselineStore = stored<ProfileBaseline | null>(KEY.baselineSide, null, (v) => (v && 'neck' in v && 'trunk' in v ? v : null));
+// Baselines saved before the back was read from the shoulders lack them; asking for a fresh calibration is safer than guessing.
+export const baselineStore = stored<Baseline | null>(KEY.baseline, null, (v) => (v && 'roll' in v && 'shoulders' in v ? v : null));
+export const profileBaselineStore = stored<ProfileBaseline | null>(KEY.baselineSide, null, (v) => (v && 'trunk' in v && 'neckLen' in v ? v : null));
 export const themeStore = stored<Theme>(KEY.theme, 'auto');
 // The last coaching and the local day it was asked for.
 export const coachStore = stored<{ day: string; coach: Coach } | null>(KEY.coach, null);
