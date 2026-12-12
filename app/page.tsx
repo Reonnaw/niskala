@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import { IconArrowRight, IconCamera, IconCheck, IconHistory, IconLock, IconPip, IconShield, IconSun, IconWorkspace } from '@/components/icons';
 import { Drift, Stars } from '@/components/ambient';
 import { CastFrame } from '@/components/cast';
@@ -102,13 +103,19 @@ export default function Home() {
 
         <section className="hue-ungu border-y border-rule bg-hue-soft">
           <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-10 px-4 py-20 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-            <h2 className="text-3xl sm:text-[2.6rem] sm:leading-tight">
-              <span className="text-hue-ink">16%</span> orang dewasa usia kerja punya gangguan mental. Depresi dan kecemasan aja bikin{' '}
-              <span className="text-hue-ink">12 miliar</span> hari kerja hilang tiap tahun.
+            <h2 className="wipe text-3xl sm:text-[2.6rem] sm:leading-tight">
+              <span className="text-hue-ink">
+                <span className="sr-only">16</span>
+                <span aria-hidden className="count" style={{ '--to': 16 } as CSSProperties} />%
+              </span> orang dewasa usia kerja punya gangguan mental. Depresi dan kecemasan aja bikin{' '}
+              <span className="text-hue-ink">
+                <span className="sr-only">12</span>
+                <span aria-hidden className="count" style={{ '--to': 12 } as CSSProperties} /> miliar
+              </span> hari kerja hilang tiap tahun.
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              {WHY.map((w) => (
-                <article key={w.title} className={`card ${w.hue} p-5`}>
+              {WHY.map((w, i) => (
+                <article key={w.title} className={`card reveal ${i % 2 ? 'later' : ''} ${w.hue} p-5`}>
                   <h3 className="flex items-center gap-2.5 text-lg">
                     <w.icon className="size-5 shrink-0 text-hue-ink" />
                     {w.title}
@@ -116,7 +123,7 @@ export default function Home() {
                   <p className="mt-3 text-muted text-pretty">{w.body}</p>
                 </article>
               ))}
-              <article className="card flex items-center gap-5 p-5 sm:col-span-2">
+              <article className="card reveal flex items-center gap-5 p-5 sm:col-span-2">
                 <span className="grid size-20 shrink-0 place-items-center rounded-2xl bg-hue-soft text-accent">
                   <LogoMark className="breathe size-14" />
                 </span>
@@ -127,7 +134,7 @@ export default function Home() {
                   </p>
                 </div>
               </article>
-              <p className="text-sm text-muted sm:col-span-2">
+              <p className="reveal text-sm text-muted sm:col-span-2">
                 Sumber:{' '}
                 <a href="https://www.who.int/news-room/fact-sheets/detail/mental-health-at-work" className="link">
                   WHO, Mental health at work
@@ -140,10 +147,12 @@ export default function Home() {
 
         <section className="relative mx-auto max-w-6xl px-4 py-20 sm:px-8 sm:py-24">
           <Drift spots={[{ top: '-8%', right: '-2%', size: '22rem', turn: 160, float: 19 }]} />
-          <h2 className="max-w-2xl text-3xl sm:text-[2.6rem] sm:leading-tight">Kamera depan atau samping, dua-duanya bisa.</h2>
+          <h2 className="wipe max-w-2xl text-3xl sm:text-[2.6rem] sm:leading-tight">
+            Kamera depan atau samping, <span className="marker sweep">dua-duanya bisa.</span>
+          </h2>
           <div className="mt-10 grid gap-5 md:grid-cols-2">
-            {CAMERAS.map((c) => (
-              <article key={c.title} className={`card ${c.hue} grid overflow-hidden sm:grid-cols-[11rem_1fr]`}>
+            {CAMERAS.map((c, i) => (
+              <article key={c.title} className={`card reveal ${i % 2 ? 'later' : ''} ${c.hue} grid overflow-hidden sm:grid-cols-[11rem_1fr]`}>
                 <div className="stage stage-hue grid place-items-center border-b border-rule p-3 sm:border-r sm:border-b-0">
                   <div className={c.front ? 'h-44 sm:h-full' : 'h-44 w-full sm:h-auto'}>
                     <CastFrame who={c.who} view={c.front ? 'front' : 'side'} amount={c.front ? 0 : 0.35} alt="" />
@@ -181,17 +190,19 @@ export default function Home() {
 
         <section className="hue-daun border-y border-rule bg-hue-soft">
           <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-10 px-4 py-20 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-            <div>
-              <h2 className="text-3xl sm:text-[2.6rem] sm:leading-tight">Semenit buat nebus sejam duduk.</h2>
+            <div className="reveal">
+              <h2 className="text-3xl sm:text-[2.6rem] sm:leading-tight">
+                <span className="marker sweep">Semenit</span> buat nebus sejam duduk.
+              </h2>
               <Link href="/app" className="btn mt-8">
                 Coba stretching-nya
                 <IconArrowRight className="size-4" />
               </Link>
             </div>
-            <ol className="relative space-y-3 before:absolute before:top-6 before:bottom-6 before:left-[1.4rem] before:w-px before:bg-hue/30">
+            <ol className="rail relative space-y-3 before:absolute before:top-6 before:bottom-6 before:left-[1.4rem] before:w-px before:bg-hue/30">
               {reset.steps.map((s, i) => (
-                <li key={s.title} className="relative flex gap-5">
-                  <span className="relative z-10 grid size-11 shrink-0 place-items-center rounded-full bg-hue text-base font-extrabold text-on-accent ring-4 ring-hue-soft">
+                <li key={s.title} className="reveal relative flex gap-5">
+                  <span className="dot relative z-10 grid size-11 shrink-0 place-items-center rounded-full bg-hue text-base font-extrabold text-on-accent ring-4 ring-hue-soft">
                     {i + 1}
                   </span>
                   <div className="card flex-1 p-5">
@@ -221,8 +232,10 @@ export default function Home() {
             ]}
           />
           <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center">
-            <div>
-              <h2 className="text-3xl sm:text-[2.6rem] sm:leading-tight">Video kameramu nggak pernah keluar dari tab.</h2>
+            <div className="reveal">
+              <h2 className="text-3xl sm:text-[2.6rem] sm:leading-tight">
+                Video kameramu <span className="marker sweep">nggak pernah keluar</span> dari tab.
+              </h2>
               <Link href="/privasi" className="btn mt-8">
                 Baca soal privasi
               </Link>
@@ -236,7 +249,7 @@ export default function Home() {
                 unoptimized
                 className="absolute -top-14 -right-5 z-10 hidden h-32 w-auto rotate-12 drop-shadow-xl sm:block"
               />
-              <div className="card hue-daun p-6">
+              <div className="card reveal-left hue-daun p-6">
                 <h3 className="flex items-center gap-2 text-lg">
                   <IconLock className="size-5 text-hue" />
                   Tetap di perangkatmu
@@ -250,7 +263,7 @@ export default function Home() {
                   ))}
                 </ul>
               </div>
-              <div className="card hue-kunyit p-6">
+              <div className="card reveal-right hue-kunyit p-6">
                 <h3 className="flex items-center gap-2 text-lg">
                   <IconShield className="size-5 text-hue-ink" />
                   Keluar cuma kalau kamu izinkan
@@ -264,7 +277,7 @@ export default function Home() {
                   ))}
                 </ul>
               </div>
-              <div className="card hue-ungu flex gap-3 p-6 sm:col-span-2">
+              <div className="card reveal hue-ungu flex gap-3 p-6 sm:col-span-2">
                 <IconPip className="mt-0.5 size-5 shrink-0 text-hue-ink" />
                 <p className="text-pretty">
                   Punya dua monitor? <span className="font-semibold">Jendela kecil</span> Niskala bisa kamu seret ke layar tempat kamu kerja,
@@ -286,7 +299,7 @@ export default function Home() {
             fill="none"
             stroke="currentColor"
             strokeWidth="0.3"
-            className="pointer-events-none absolute top-1/2 -right-56 size-[46rem] -translate-y-1/2 text-on-band opacity-[0.07] max-md:hidden"
+            className="spin pointer-events-none absolute top-1/2 -right-56 size-[46rem] -translate-y-1/2 text-on-band opacity-[0.07] max-md:hidden"
           >
             <ellipse cx="24" cy="11" rx="6.5" ry="11" />
             <ellipse cx="24" cy="37" rx="6.5" ry="11" />
@@ -295,7 +308,7 @@ export default function Home() {
             <circle cx="24" cy="24" r="1.6" fill="currentColor" stroke="none" />
           </svg>
           <div className="relative mx-auto grid max-w-6xl items-center gap-x-16 gap-y-8 px-4 py-20 sm:px-8 sm:py-24 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-            <div className="flex items-center gap-6 sm:gap-8">
+            <div className="reveal flex items-center gap-6 sm:gap-8">
               <span className="grid size-28 shrink-0 place-items-center rounded-full bg-on-band shadow-[0_18px_40px_-12px_rgb(0_0_0/0.5)] sm:size-36">
                 <span className="kawung-turn size-24 sm:size-32" aria-hidden />
               </span>
@@ -303,7 +316,7 @@ export default function Home() {
                 <span className="text-on-band-muted">Sekala,</span> niskala.
               </h2>
             </div>
-            <div className="space-y-4 text-lg text-pretty">
+            <div className="reveal space-y-4 text-lg text-pretty">
               <p>
                 Di Bali, <em>sekala</em> itu dunia yang kelihatan dan bisa disentuh. <em>Niskala</em> yang nggak kelihatan, tapi tetap
                 ngebentuk semuanya.

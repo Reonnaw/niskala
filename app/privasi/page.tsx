@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 // One numbered clause of the page, set like a document: number and title on the left, the text on the right.
 function Block({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
-    <section className="grid gap-x-10 gap-y-3 border-t border-rule py-10 lg:grid-cols-[15rem_1fr]">
+    <section className="reveal grid gap-x-10 gap-y-3 border-t border-rule py-10 lg:grid-cols-[15rem_1fr]">
       <div className="lg:sticky lg:top-24 lg:self-start">
         <span className="text-sm font-semibold text-muted tabular-nums">{String(n).padStart(2, '0')}</span>
         <h2 className="mt-1 text-xl">{title}</h2>
@@ -37,7 +37,7 @@ export default function PrivacyPage() {
       </header>
       <main className="mx-auto max-w-5xl px-4 pb-20 sm:px-8">
         <div className="grid gap-10 py-12 md:grid-cols-2 md:gap-0 md:divide-x md:divide-rule">
-          <div className="md:pr-10">
+          <div className="reveal-left md:pr-10">
             <h2 className="text-sm font-semibold tracking-wide text-daun-ink uppercase">Tetap di perangkatmu</h2>
             <ul className="mt-4 space-y-3">
               {STAYS.map((x) => (
@@ -48,7 +48,7 @@ export default function PrivacyPage() {
               ))}
             </ul>
           </div>
-          <div className="md:pl-10">
+          <div className="reveal-right md:pl-10">
             <h2 className="text-sm font-semibold tracking-wide text-alert-ink uppercase">Keluar cuma kalau kamu izinkan</h2>
             <ul className="mt-4 space-y-3">
               {CAN_LEAVE.map((x) => (
@@ -123,7 +123,7 @@ export default function PrivacyPage() {
               ikut kekirim pas kamu buka tautan keluar.
             </p>
           </Block>
-          <aside className="mt-6 border-l-2 border-alert py-1 pl-5 lg:ml-[17.5rem]">
+          <aside className="reveal mt-6 border-l-2 border-alert py-1 pl-5 lg:ml-[17.5rem]">
             <h2 className="text-lg">Bukan saran medis</h2>
             <p className="mt-2 max-w-prose text-pretty text-muted">
               Niskala cuma ngasih pengingat ergonomi, jeda, dan kebiasaan tidur yang umum. Ini bukan alat medis, dan skor kabar mingguan

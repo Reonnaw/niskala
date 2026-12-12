@@ -472,6 +472,171 @@
   }
 }
 
+/* Scroll-driven motion for the landing page and /privasi, no JS. Each effect is tied to where its element is in
+   the viewport, so it plays forward and back with the scroll. Without scroll timelines, or with reduced motion,
+   none of it applies and everything stands at its final state: nothing is ever hidden. */
+/* Registered so the marker's highlight can animate smoothly; 100% keeps a plain .marker fully lit. */
+@property --mark {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --n {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+/* Counts up to --to as it scrolls in; the real number sits next to it for screen readers. */
+.count {
+  --n: var(--to);
+  counter-reset: n var(--n);
+  display: inline-block;
+  min-width: 2ch;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.count::after {
+  content: counter(n);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Blocks rise and sharpen as they enter, and lift away as they leave. */
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    /* The second card of a row starts a beat later, so a row arrives as a sequence. */
+    .reveal.later {
+      animation-range: entry 18% exit 100%;
+    }
+    .reveal-left,
+    .reveal-right {
+      animation: reveal-x linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 45%;
+    }
+    .reveal-left {
+      --from: -56px;
+    }
+    .reveal-right {
+      --from: 56px;
+    }
+    /* Section headings are wiped in from the top, line by line as the clip opens. */
+    .wipe {
+      animation: wipe linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 40%;
+    }
+    /* The turmeric highlight is drawn under a heading's key words once the heading is mostly in view. */
+    .marker.sweep {
+      transition: none;
+      animation: sweep linear both;
+      animation-timeline: view();
+      animation-range: entry 70% cover 50%;
+    }
+    .count {
+      animation: count linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 50%;
+    }
+    /* The stretch timeline: its rail draws down with the scroll and each step's number pops as it arrives. */
+    .rail {
+      view-timeline: --rail;
+    }
+    .rail::before {
+      transform-origin: top;
+      animation: rail linear both;
+      animation-timeline: --rail;
+      animation-range: entry 40% cover 60%;
+    }
+    .dot {
+      animation: dot linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 35%;
+    }
+    /* The big kawung behind the closing band turns a quarter as the band passes. */
+    .spin {
+      animation: spin linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes reveal {
+  entry 0% {
+    opacity: 0;
+    translate: 0 48px;
+    scale: 0.97;
+    filter: blur(6px);
+  }
+  entry 90% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    filter: blur(0);
+  }
+  exit 25% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  exit 100% {
+    opacity: 0;
+    translate: 0 -32px;
+  }
+}
+@keyframes reveal-x {
+  from {
+    opacity: 0;
+    translate: var(--from) 0;
+  }
+}
+@keyframes wipe {
+  from {
+    opacity: 0.2;
+    clip-path: inset(0 0 100% 0);
+    translate: 0 24px;
+  }
+  to {
+    clip-path: inset(0 0 -20% 0);
+  }
+}
+@keyframes sweep {
+  from {
+    --mark: 0%;
+  }
+  to {
+    --mark: 100%;
+  }
+}
+@keyframes count {
+  from {
+    --n: 0;
+  }
+}
+@keyframes rail {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes dot {
+  from {
+    scale: 0.3;
+    opacity: 0;
+  }
+  70% {
+    scale: 1.12;
+  }
+}
+@keyframes spin {
+  from {
+    rotate: -30deg;
+  }
+  to {
+    rotate: 60deg;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .iso-float,
   .iso-glow,
