@@ -97,6 +97,11 @@
   --color-sky-muted: var(--sky-muted);
   --color-sky-mark: var(--sky-mark);
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  /* Tighter corners than Tailwind's defaults, closer to cut paper than to app chrome; still nested inner < outer. */
+  --radius-md: 0.25rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
 }
 
 @layer base {

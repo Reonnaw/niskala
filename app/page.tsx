@@ -120,10 +120,8 @@ export default function Home() {
             <div className="grid gap-4 sm:grid-cols-2">
               {WHY.map((w) => (
                 <article key={w.title} className={`card ${w.hue} p-5`}>
-                  <h3 className="flex items-center gap-3 text-lg">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-hue-soft text-hue-ink">
-                      <w.icon className="size-5" />
-                    </span>
+                  <h3 className="flex items-center gap-2.5 text-lg">
+                    <w.icon className="size-5 shrink-0 text-hue-ink" />
                     {w.title}
                   </h3>
                   <p className="mt-3 text-muted text-pretty">{w.body}</p>
@@ -277,10 +275,8 @@ export default function Home() {
                   ))}
                 </ul>
               </div>
-              <div className="card hue-ungu flex gap-4 p-6 sm:col-span-2">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-hue-soft text-hue-ink">
-                  <IconPip />
-                </span>
+              <div className="card hue-ungu flex gap-3 p-6 sm:col-span-2">
+                <IconPip className="mt-0.5 size-5 shrink-0 text-hue-ink" />
                 <p className="text-pretty">
                   Punya dua monitor? <span className="font-semibold">Jendela kecil</span> Niskala bisa kamu seret ke layar tempat kamu kerja,
                   dan notifikasi desktop jadi cadangannya. Tetap nggak ada yang dikirim.
