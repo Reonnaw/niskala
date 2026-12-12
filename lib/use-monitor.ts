@@ -58,7 +58,7 @@ export type Snapshot = {
   night: { level: number; stage: NightStage; minutesToBed: number; clock: string };
   session: SessionSummary | null;
   away: boolean;
-  /** Side camera only: the hip is out of view (now or at calibration), so only the neck is read. */
+  /** The back's best landmarks are out of view (now or at calibration): the hip from the side, the shoulders from the front. */
   backHidden: boolean;
   /** Front camera only: estimated eye-to-screen distance, and whether it has been too short for a while. */
   distanceCm: number | null;
@@ -239,6 +239,7 @@ export function useMonitor({ mode, cameraOn, sim, prefs, routine, timerWindow }:
       if (s?.view === 'front') {
         const b = baselineStore.get();
         target = b && postureFrom(s, b);
+        backHidden = s.shoulders === null || b?.shoulders === null;
       } else if (s?.view === 'side') {
         const b = profileBaselineStore.get();
         target = b && postureFromProfile(s, b);

@@ -15,7 +15,8 @@ import {
   stepStrain,
 } from './signals.ts';
 
-const base = { pitch: 2, roll: 0, iod: 100, cx: 320, noseY: 300 };
+type Shoulders = { y: number; w: number } | null;
+const base = { pitch: 2, roll: 0, iod: 100, cx: 320, noseY: 300, shoulders: null as Shoulders };
 const face = (o: Partial<typeof base> = {}) => ({ ...base, blink: 0, ...o });
 
 test('baseline is the median, so one bad frame does not skew it', () => {
@@ -44,6 +45,22 @@ test('slouch and lean-in map to bounded drift', () => {
   assert.ok(p.head > 0.7 && p.head <= 1, `head ${p.head}`);
   assert.ok(Math.abs(p.torso - 0.6) < 1e-9, `torso ${p.torso}`);
   assert.equal(postureFrom(face({ pitch: 60, iod: 300, noseY: 900 }), base).head, 1);
+});
+
+test('front camera reads the back from the shoulders, even under a level head', () => {
+  const b = { ...base, shoulders: { y: 420, w: 400 } };
+  // Head level and still, shoulders 40 px (a tenth of their width) lower: the back has rounded.
+  const hunch = postureFrom(face({ shoulders: { y: 460, w: 400 } }), b);
+  assert.equal(hunch.head, 0);
+  assert.ok(Math.abs(hunch.torso - 0.4) < 1e-9, `torso ${hunch.torso}`);
+  // With the shoulders in place, a dropping face is a head move, not a slouch.
+  assert.equal(postureFrom(face({ noseY: 360, shoulders: { y: 420, w: 400 } }), b).torso, 0);
+  // Shoulders out of view, now or at calibration: the face's drop stands in.
+  assert.ok(Math.abs(postureFrom(face({ noseY: 360 }), b).torso - 0.6) < 1e-9);
+  assert.ok(Math.abs(postureFrom(face({ noseY: 360, shoulders: { y: 460, w: 400 } }), base).torso - 0.6) < 1e-9);
+  // Shoulders get a baseline only when seen for at least half the calibration.
+  assert.equal(makeBaseline([face(), face(), face({ shoulders: { y: 420, w: 400 } })]).shoulders, null);
+  assert.deepEqual(makeBaseline([face(), face({ shoulders: { y: 410, w: 390 } }), face({ shoulders: { y: 430, w: 410 } })]).shoulders, { y: 420, w: 400 });
 });
 
 test('sideways lean and head tilt are signed toward the user', () => {
@@ -100,22 +117,30 @@ test('side camera angles are zero when upright and positive when forward, on eit
   assert.ok(slouch.trunk! > 10, `trunk ${slouch.trunk}`);
 });
 
+const profile = (neck: number, trunk: number | null, shoulderY = 250) => ({ neck, trunk, shoulderY, neckLen: 150 });
+
 test('side camera posture is relative to calibration and leaves sideways axes at zero', () => {
-  const base = { neck: 12, trunk: 4 };
-  assert.deepEqual(postureFromProfile({ neck: 14, trunk: 5 }, base), { head: 0, torso: 0, side: 0, tilt: 0 });
-  const p = postureFromProfile({ neck: 36, trunk: 24 }, base);
+  const base = profile(12, 4);
+  assert.deepEqual(postureFromProfile(profile(14, 5), base), { head: 0, torso: 0, side: 0, tilt: 0 });
+  const p = postureFromProfile(profile(36, 24), base);
   assert.equal(p.head, 1);
   assert.equal(p.torso, 1);
 });
 
-test('a hip hidden behind the desk still reads the neck but leaves the back unread', () => {
+test('a hip hidden behind the desk still reads the neck, and the back from how far the shoulder sank', () => {
   const s = profileAngles({ x: 360, y: 100 }, { x: 300, y: 250 }, null, { x: 400, y: 110 });
   assert.equal(Math.round(s.neck), 22);
   assert.equal(s.trunk, null);
-  assert.equal(postureFromProfile({ neck: 36, trunk: null }, { neck: 12, trunk: 4 }).torso, 0);
-  // The back gets a baseline only when the hip was in view for at least half the calibration.
-  assert.equal(makeProfileBaseline([{ neck: 10, trunk: null }, { neck: 12, trunk: null }, { neck: 11, trunk: 3 }]).trunk, null);
-  assert.equal(makeProfileBaseline([{ neck: 10, trunk: 2 }, { neck: 12, trunk: 4 }, { neck: 11, trunk: null }]).trunk, 3);
+  assert.equal(s.shoulderY, 250);
+  assert.equal(Math.round(s.neckLen), 162);
+  assert.equal(postureFromProfile(profile(36, null), profile(12, 4)).torso, 0);
+  // Neck angle unchanged, shoulder 60 px (0.4 neck lengths) lower: the back rounded under a level head.
+  const hunch = postureFromProfile(profile(12, null, 310), profile(12, null));
+  assert.equal(hunch.head, 0);
+  assert.ok(Math.abs(hunch.torso - 0.75) < 1e-9, `torso ${hunch.torso}`);
+  // The back gets an angle baseline only when the hip was in view for at least half the calibration.
+  assert.equal(makeProfileBaseline([profile(10, null), profile(12, null), profile(11, 3)]).trunk, null);
+  assert.equal(makeProfileBaseline([profile(10, 2), profile(12, 4), profile(11, null)]).trunk, 3);
 });
 
 test('desk setup: iris size gives the distance, eye height the screen height, brightness the lighting', () => {

@@ -93,7 +93,9 @@ function statusLine(snap: Snapshot, mode: Mode, cameraOn: boolean, calibrated: b
   if (snap.tooClose && snap.distanceCm !== null) return `Kamu kedeketan ke layar, sekitar ${snap.distanceCm} cm. Mundur dikit sampai sekitar satu lengan, 50 sampai 75 cm.`;
   if (snap.driftFor > 0) return 'Postur mulai geser. Pinggir layar baru nyala kalau kelamaan.';
   if (snap.lowBlinkFor > 0) return 'Kedipan mulai jarang. Pinggir layar baru nyala kalau terus begitu.';
-  if (snap.backHidden) return 'Pinggulmu ketutup, jadi yang dicek cuma leher. Mundurin atau naikin kamera biar punggung ikut kebaca.';
+  if (snap.backHidden && view === 'front')
+    return 'Bahumu nggak kelihatan, jadi bungkuk cuma dibaca dari turunnya kepala. Mundur dikit atau miringin kamera ke bawah biar bahu kebaca.';
+  if (snap.backHidden) return 'Pinggulmu ketutup, jadi punggung cuma dibaca dari turunnya bahu. Mundurin atau naikin kamera biar sudut punggung ikut kebaca.';
   return 'Tegak, ngedip normal. Aman.';
 }
 
