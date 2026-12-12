@@ -59,7 +59,7 @@ export function Tabs<T extends string>({ value, onChange, tabs, label }: {
     <div
       role="tablist"
       aria-label={label}
-      className="grid border-b border-rule px-1" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
+      className="flex border-b border-rule px-1"
       onKeyDown={(e) => {
         const i = tabs.findIndex((t) => t.value === value);
         const next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;

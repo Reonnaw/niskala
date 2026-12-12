@@ -180,7 +180,7 @@
   }
 
   .tab {
-    @apply -mb-px inline-flex min-w-0 cursor-pointer items-center justify-center gap-1.5 border-b-2 border-transparent px-1 py-3 text-[13px] font-medium whitespace-nowrap text-muted transition-colors hover:text-ink aria-selected:border-accent aria-selected:font-semibold aria-selected:text-ink;
+    @apply -mb-px inline-flex flex-auto cursor-pointer items-center justify-center gap-1.5 border-b-2 border-transparent px-1 py-3 text-[13px] font-medium whitespace-nowrap text-muted transition-colors hover:text-ink aria-selected:border-accent aria-selected:font-semibold aria-selected:text-ink;
   }
 
   .switch {
