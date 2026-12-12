@@ -17,6 +17,24 @@ const RANGES = [7, 14, 30] as const;
 const SOURCE: Record<string, string> = { camera: 'Kamera', timer: 'Timer', simulation: 'Demo' };
 
 const dayLabel = (d: Date) => d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
+
+// Date under each column, with the weekday above it from sm up, where a column is wide enough for "Sen".
+function DayAxis({ days, every }: { days: { key: string; date: Date }[]; every: number }) {
+  return (
+    <ol className="mt-2 flex gap-[3px] text-center text-[11px] leading-tight text-muted tabular-nums sm:gap-1.5" aria-hidden>
+      {days.map((d, i) => (
+        <li key={d.key} className="flex-1">
+          {(days.length - 1 - i) % every === 0 && (
+            <>
+              <span className="hidden sm:block">{d.date.toLocaleDateString('id-ID', { weekday: 'short' })}</span>
+              {d.date.getDate()}
+            </>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
 const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
 
 function download() {
@@ -74,13 +92,7 @@ function Chart({ days }: { days: Day[] }) {
               );
             })}
           </ol>
-          <ol className="mt-2 flex gap-[3px] text-center text-[11px] text-muted tabular-nums sm:gap-1.5" aria-hidden>
-            {days.map((d, i) => (
-              <li key={d.key} className="flex-1">
-                {(days.length - 1 - i) % every === 0 ? d.date.getDate() : ''}
-              </li>
-            ))}
-          </ol>
+          <DayAxis days={days} every={every} />
         </div>
       </div>
       <div className="sr-only">
@@ -140,13 +152,7 @@ function DayStrip({ days, value, color, title, ring, max = 10 }: {
           );
         })}
       </ol>
-      <ol className="mt-2 flex gap-[3px] text-center text-[11px] text-muted tabular-nums sm:gap-1.5" aria-hidden>
-        {days.map((d, i) => (
-          <li key={d.key} className="flex-1">
-            {(days.length - 1 - i) % every === 0 ? d.date.getDate() : ''}
-          </li>
-        ))}
-      </ol>
+      <DayAxis days={days} every={every} />
     </>
   );
 }
@@ -554,8 +560,12 @@ export default function HistoryView() {
             <Stat icon={IconMoon} hue="hue-ungu" label="Lewat jam tidur" value={minutes(t.late_s)} />
             <Stat icon={IconCheck} hue="hue-daun" label="Semua misi beres" value={`${t.missionDays} hari`} detail={`dari ${t.activeDays}`} />
             <Stat icon={IconPosture} label="Latihan postur" value={`${t.trainings} kali`} />
-            <Stat icon={IconHistory} label="Disimpan di" value="browser ini" detail="coach cuma dapat ringkasan" />
           </div>
+
+          <p className="-mt-5 flex items-start gap-2 text-sm text-muted">
+            <IconHistory className="mt-0.5 size-4 shrink-0" />
+            Semua angka ini disimpan di browser ini. Coach cuma dapat ringkasannya.
+          </p>
 
           <Chart days={days} />
 
