@@ -74,7 +74,10 @@ export default function Home() {
             <h1 className="text-[2.8rem] leading-[1.02] font-extrabold sm:text-7xl lg:text-[5.2rem]">
               Stres nggak kelihatan. <span className="marker">Bungkukmu</span> kelihatan.
             </h1>
-            <Link href="/app" className="btn btn-primary btn-lg mt-10">
+            <p className="mt-6 max-w-md text-lg text-muted text-pretty">
+              Niskala baca postur dan kedipanmu lewat webcam, langsung di browser, lalu ngingetin jeda tanpa pop-up.
+            </p>
+            <Link href="/app" className="btn btn-primary btn-lg mt-8">
               Mulai sekarang
               <IconArrowRight className="size-4" />
             </Link>
