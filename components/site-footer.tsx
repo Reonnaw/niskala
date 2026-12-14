@@ -30,6 +30,7 @@ export default function SiteFooter() {
             </Link>
           ))}
         </nav>
+        <p className="w-full text-sm text-muted">Techcomfest 2027 · Sub-tema 3: Smart Lifestyle &amp; Digital Wellbeing · SDG 3, Good Health and Well-being</p>
       </div>
     </footer>
   );

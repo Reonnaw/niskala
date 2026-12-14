@@ -103,16 +103,19 @@ export default function Home() {
 
         <section className="hue-ungu border-y border-rule bg-hue-soft">
           <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-10 px-4 py-20 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-            <h2 className="wipe text-3xl sm:text-[2.6rem] sm:leading-tight">
-              <span className="text-hue-ink">
-                <span className="sr-only">16</span>
-                <span aria-hidden className="count" style={{ '--to': 16 } as CSSProperties} />%
-              </span> orang dewasa usia kerja punya gangguan mental. Depresi dan kecemasan aja bikin{' '}
-              <span className="text-hue-ink">
-                <span className="sr-only">12</span>
-                <span aria-hidden className="count" style={{ '--to': 12 } as CSSProperties} /> miliar
-              </span> hari kerja hilang tiap tahun.
-            </h2>
+            <div>
+              <p className="mb-4 text-sm font-semibold text-hue-ink">Sub-tema 3: Smart Lifestyle &amp; Digital Wellbeing · SDG 3, kehidupan sehat dan sejahtera</p>
+              <h2 className="wipe text-3xl sm:text-[2.6rem] sm:leading-tight">
+                <span className="text-hue-ink">
+                  <span className="sr-only">16</span>
+                  <span aria-hidden className="count" style={{ '--to': 16 } as CSSProperties} />%
+                </span> orang dewasa usia kerja punya gangguan mental. Depresi dan kecemasan aja bikin{' '}
+                <span className="text-hue-ink">
+                  <span className="sr-only">12</span>
+                  <span aria-hidden className="count" style={{ '--to': 12 } as CSSProperties} /> miliar
+                </span> hari kerja hilang tiap tahun.
+              </h2>
+            </div>
             <div className="grid gap-4 sm:grid-cols-2">
               {WHY.map((w, i) => (
                 <article key={w.title} className={`card reveal ${i % 2 ? 'later' : ''} ${w.hue} p-5`}>
