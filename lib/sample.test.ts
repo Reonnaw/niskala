@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { byDay, dayKey, focusByBreaks, painByScore, streak, stressByBreaks } from './insights.ts';
-import { sampleData } from './sample.ts';
+import { sampleData, withSample } from './sample.ts';
 import { SAMPLE_ID } from './store.ts';
 
 test('the sample fills Riwayat with comparisons that are ready, all on days before today', () => {
@@ -23,4 +23,21 @@ test('the sample fills Riwayat with comparisons that are ready, all on days befo
   assert.ok(checkins.every((c) => covered.includes(c.day)));
   // Every sample day shows in Riwayat's default 14-day range.
   assert.ok(covered.every((k) => days.some((d) => d.key === k)));
+});
+
+test('loading the sample next to real data keeps every real session and check-in', () => {
+  const now = new Date(2026, 11, 3, 15, 0);
+  const sample = sampleData(now);
+  const realDay = sample.days[5];
+  const real = { ...sample.sessions[0], id: 'asli', started_at: new Date(2026, 11, 3, 9).toISOString() };
+  const realCheckin = { day: realDay, neck: 9, back: 9, eyes: 9, stress: 9 };
+  const merged = withSample(sample, [real], [realCheckin]);
+
+  assert.equal(merged.sessions[0].id, 'asli');
+  assert.equal(merged.sessions.length, sample.sessions.length + 1);
+  assert.deepEqual(merged.checkins.find((c) => c.day === realDay), realCheckin);
+  assert.ok(!merged.days.includes(realDay));
+  // Clearing removes the sample's sessions and the check-ins it added, and nothing else.
+  assert.deepEqual(merged.sessions.filter((s) => !s.id.startsWith(SAMPLE_ID)), [real]);
+  assert.deepEqual(merged.checkins.filter((c) => !merged.days.includes(c.day)), [realCheckin]);
 });

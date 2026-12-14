@@ -66,3 +66,19 @@ export function sampleData(now: Date) {
   // Newest first, like the sessions store.
   return { sessions: sessions.reverse(), checkins: checkins.reverse(), days };
 }
+
+/**
+ * The sample laid beside what this browser already holds, so it can be loaded at any time without overwriting real
+ * data. A day that already has a real check-in keeps it, and `days` lists only the check-ins the sample added, so
+ * clearing the sample never removes a real one.
+ */
+export function withSample(sample: ReturnType<typeof sampleData>, sessions: SessionSummary[], checkins: Checkin[]) {
+  const taken = new Set(checkins.map((c) => c.day));
+  const added = sample.checkins.filter((c) => !taken.has(c.day));
+  return {
+    // Newest first, like the sessions store.
+    sessions: [...sessions, ...sample.sessions].sort((a, b) => b.started_at.localeCompare(a.started_at)),
+    checkins: [...checkins, ...added].sort((a, b) => b.day.localeCompare(a.day)),
+    days: added.map((c) => c.day),
+  };
+}

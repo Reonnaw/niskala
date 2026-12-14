@@ -176,7 +176,7 @@ export const SAMPLE_ID = 'contoh-';
 // The days the sample covers while it is loaded, or null.
 export const sampleStore = stored<string[] | null>(KEY.sample, null);
 
-/** Fills a browser that has no data yet with sample sessions and check-ins, so Riwayat can be tried at once. */
+/** Stores sample sessions and check-ins merged with the real ones (see withSample in sample.ts), so Riwayat can be tried at once. */
 export function loadSample({ sessions, checkins, days }: { sessions: SessionSummary[]; checkins: Checkin[]; days: string[] }) {
   sessionsStore.set(sessions);
   checkinsStore.set(checkins);

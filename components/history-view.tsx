@@ -5,7 +5,7 @@ import { useState, useSyncExternalStore } from 'react';
 import { minutes } from '@/lib/format';
 import { weekSummary, type Week } from '@/lib/coach';
 import { GOAL, byDay, dayKey, dayScore, enoughBreaks, focusByBreaks, missions, painAverages, painByScore, painOf, streak, stressByBreaks, totals, type Day } from '@/lib/insights';
-import { sampleData } from '@/lib/sample';
+import { sampleData, withSample } from '@/lib/sample';
 import { checkinsStore, clearSample, coachStore, exportData, loadSample, sampleStore, sessionsStore, type Checkin } from '@/lib/store';
 import { toast } from '@/lib/toast';
 import { IconArrowRight, IconCheck, IconDownload, IconEye, IconGauge, IconHistory, IconInfo, IconMoon, IconPosture, IconStretch, IconTimer } from './icons';
@@ -15,6 +15,9 @@ import { Segmented } from './ui-client';
 const noop = () => () => {};
 const RANGES = [7, 14, 30] as const;
 const SOURCE: Record<string, string> = { camera: 'Kamera', timer: 'Timer', simulation: 'Demo' };
+
+// Laid beside the real data, never over it, so it can be tried after the workspace has saved a session too.
+const trySample = () => loadSample(withSample(sampleData(new Date()), sessionsStore.get(), checkinsStore.get()));
 
 const dayLabel = (d: Date) => d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
 
@@ -432,8 +435,9 @@ function CoachCard({ week, today }: { week: Week; today: string }) {
     setError('');
     try {
       const res = await fetch('/api/coach', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(week) });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? 'Coach lagi nggak bisa dihubungi.');
+      // A proxy timeout answers with an HTML page, not JSON.
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !Array.isArray(data.tips)) throw new Error(data.error ?? 'Coach lagi nggak bisa dihubungi. Coba lagi sebentar lagi.');
       coachStore.set({ day: today, coach: data });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -521,6 +525,17 @@ export default function HistoryView() {
         </div>
       )}
 
+      {/* A few days of use say little yet: two weeks of sample show what Riwayat will compare. */}
+      {!sample && t.activeDays > 0 && recent.filter((d) => d.active_s > 0).length < 3 && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-surface px-4 py-3 text-sm">
+          <IconInfo className="size-4 shrink-0 text-muted" />
+          <p className="min-w-48 flex-1 text-pretty">Riwayatmu baru beberapa hari. Mau lihat dulu kayak apa kalau udah dua minggu?</p>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={trySample}>
+            Tambah data contoh
+          </button>
+        </div>
+      )}
+
       {t.activeDays === 0 ? (
         <div className="card grid place-items-center px-6 py-16 text-center">
           <span className="grid size-14 place-items-center rounded-2xl bg-surface text-accent">
@@ -535,8 +550,8 @@ export default function HistoryView() {
               <IconArrowRight className="size-4" />
             </Link>
             {/* Two weeks of use before Riwayat says anything is a long wait for someone just trying it out. */}
-            {sessions.length === 0 && checkins.length === 0 && (
-              <button type="button" className="btn" onClick={() => loadSample(sampleData(new Date()))}>
+            {!sample && (
+              <button type="button" className="btn" onClick={trySample}>
                 Lihat pakai data contoh
               </button>
             )}
