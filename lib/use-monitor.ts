@@ -152,6 +152,8 @@ export function useMonitor({ mode, cameraOn, sim, prefs, routine, timerWindow }:
     sinceReset: 0,
     focusLeft: null as number | null,
     forced: null as BreakKind | null,
+    // A snoozed break whose schedule is off: it has no timer of its own to come back on.
+    later: null as { kind: BreakKind; left: number } | null,
     lastCue: null as BreakKind | null,
     chimed: false,
     awayFor: 0,
@@ -271,6 +273,10 @@ export function useMonitor({ mode, cameraOn, sim, prefs, routine, timerWindow }:
       m.sinceEye += dt;
       m.sinceReset += dt;
       if (m.focusLeft !== null) m.focusLeft -= dt;
+      if (m.later && (m.later.left -= dt) <= 0) {
+        m.forced ??= m.later.kind;
+        m.later = null;
+      }
     }
     const focusDone = m.focusLeft !== null && m.focusLeft <= 0;
     if (focusDone) {
@@ -459,6 +465,7 @@ export function useMonitor({ mode, cameraOn, sim, prefs, routine, timerWindow }:
     }
     // An eye break does not cover a stretch that is still owed.
     if (kind === 'reset' || m.forced === 'eye') m.forced = null;
+    if (kind === 'reset' || m.later?.kind === kind) m.later = null;
     m.sinceEye = 0;
     m.eyeStrain = 0;
     if (kind === 'reset') {
@@ -472,7 +479,8 @@ export function useMonitor({ mode, cameraOn, sim, prefs, routine, timerWindow }:
     (kind: BreakKind) => {
       const m = model.current;
       m.forced = null;
-      if (kind === 'eye') m.sinceEye = prefs.eyeMin * 60 - SNOOZE_S;
+      if ((kind === 'eye' ? prefs.eyeMin : prefs.resetMin) === 0) m.later = { kind, left: SNOOZE_S };
+      else if (kind === 'eye') m.sinceEye = prefs.eyeMin * 60 - SNOOZE_S;
       else m.sinceReset = prefs.resetMin * 60 - SNOOZE_S;
     },
     [prefs.eyeMin, prefs.resetMin],

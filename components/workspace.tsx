@@ -610,14 +610,16 @@ export default function Workspace() {
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     const typing = e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable="true"]');
     if (e.metaKey || e.ctrlKey || e.altKey || typing) return;
+    // Caps Lock or Shift must not turn the shortcuts off.
+    const key = e.key.toLowerCase();
     if (e.key === 'Escape' && routine) stopRoutine();
     else if (routine || !prefs.onboarded) return;
-    else if (e.key === 'r') setRoutine('reset');
-    else if (e.key === 'e') setRoutine('eye');
-    else if (e.key === 'l') setRoutine('train');
-    else if (e.key === 'n') setRoutine('breath');
-    else if (e.key === 'm') toggleMini();
-    else if (e.key === 'f') toggleFocus();
+    else if (key === 'r') setRoutine('reset');
+    else if (key === 'e') setRoutine('eye');
+    else if (key === 'l') setRoutine('train');
+    else if (key === 'n') setRoutine('breath');
+    else if (key === 'm') toggleMini();
+    else if (key === 'f') toggleFocus();
   });
   useEffect(() => {
     const h = (e: KeyboardEvent) => onKey(e);
